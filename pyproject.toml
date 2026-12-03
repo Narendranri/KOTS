@@ -1,0 +1,24 @@
+
+[project]
+name = "kots"
+version = "0.1.0"
+description = "Employee Management Dashboard using FastAPI and Streamlit"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi[standard]>=0.165.1",
+    "sqlalchemy",
+    "psycopg[binary]",
+    "pydantic-settings",
+    "pandas",
+    "plotly",
+    "requests",
+    "streamlit",
+    "python-dotenv>=1.2.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "httpx",
+]

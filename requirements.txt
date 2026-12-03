@@ -1,0 +1,10 @@
+
+fastapi[standard]
+sqlalchemy
+psycopg[binary]
+pydantic-settings
+pandas
+plotly
+requests
+streamlit
+python-dotenv
