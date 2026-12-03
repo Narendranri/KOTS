@@ -1,16 +1,33 @@
 
 from sqlalchemy.orm import Session
 from sqlalchemy import func
-
+from fastapi import HTTPException
 from backend import models, schemas
 
 
 def create_employee(db: Session, employee: schemas.EmployeeCreate):
+
+    # Check duplicate email
+    existing_employee = db.query(models.Employee).filter(
+        models.Employee.email == employee.email
+    ).first()
+
+    if existing_employee:
+        raise HTTPException(
+            status_code=409,
+            detail="Email already exists"
+        )
+
     db_employee = models.Employee(**employee.model_dump())
 
-    db.add(db_employee)
-    db.commit()
-    db.refresh(db_employee)
+    try:
+        db.add(db_employee)
+        db.commit()
+        db.refresh(db_employee)
+
+    except Exception:
+        db.rollback()
+        raise
 
     return db_employee
 
@@ -18,7 +35,7 @@ def create_employee(db: Session, employee: schemas.EmployeeCreate):
 def get_employees(
     db: Session,
     search: str | None = None,
-    department: str | None = None,
+    company: str | None = None,
     status: str | None = None,
 ):
     query = db.query(models.Employee)
@@ -29,9 +46,9 @@ def get_employees(
             | models.Employee.email.ilike(f"%{search}%")
         )
 
-    if department:
+    if company:
         query = query.filter(
-            models.Employee.department == department
+            models.Employee.company == company
         )
 
     if status:

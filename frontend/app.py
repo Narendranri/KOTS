@@ -8,7 +8,8 @@ import requests
 # CONFIGURATION
 # ----------------------------------
 
-API_URL = "http://127.0.0.1:8000"
+# API_URL = "http://127.0.0.1:8000"
+API_URL = "https://kots-qii8.onrender.com"
 
 st.set_page_config(
     page_title="EmployeeHub | HR Dashboard",
@@ -223,9 +224,6 @@ page = st.sidebar.radio(
 
 st.sidebar.divider()
 
-st.sidebar.caption("Backend: FastAPI")
-st.sidebar.caption("Database: PostgreSQL")
-st.sidebar.caption("Frontend: Streamlit")
 
 
 # ----------------------------------
@@ -258,8 +256,8 @@ if page == "Dashboard":
             inactive = total - active
 
             departments = (
-                df["department"].nunique()
-                if "department" in df else 0
+                df["company"].nunique()
+                if "company" in df else 0
             )
 
             col1, col2, col3, col4 = st.columns(4)
@@ -274,7 +272,7 @@ if page == "Dashboard":
                 metric_card("Inactive Employees", inactive)
 
             with col4:
-                metric_card("Departments", departments)
+                metric_card("company", departments)
 
             st.write("")
 
@@ -284,16 +282,16 @@ if page == "Dashboard":
                 st.markdown("### Department Distribution")
 
                 dept_df = (
-                    df["department"]
+                    df["company"]
                     .value_counts()
                     .reset_index()
                 )
 
-                dept_df.columns = ["Department", "Employees"]
+                dept_df.columns = ["compnay", "Employees"]
 
                 fig = px.pie(
                     dept_df,
-                    names="Department",
+                    names="company",
                     values="Employees",
                     hole=0.55,
                     title="Employees by Department",
@@ -342,10 +340,10 @@ if page == "Dashboard":
 
             display_columns = [
                 col for col in [
-                    "id",
+                    "employee_code",
                     "full_name",
                     "email",
-                    "job_title",
+                    "company",
                     "department",
                     "status",
                 ]
@@ -389,9 +387,9 @@ elif page == "All Employees":
 
             with dept_col:
                 department = st.selectbox(
-                    "Department",
+                    "Company",
                     ["All"] + sorted(
-                        df["department"].dropna().unique().tolist()
+                        df["compnay"].dropna().unique().tolist()
                     ),
                 )
 
@@ -431,7 +429,7 @@ elif page == "All Employees":
                     "full_name",
                     "email",
                     "phone",
-                    "job_title",
+                    "company",
                     "department",
                     "status",
                 ]
@@ -473,11 +471,20 @@ elif page == "Add Employee":
 
         with col1:
             full_name = st.text_input("Full Name *")
+            employee_code = st.text_input("Employee_code *")
             email = st.text_input("Email Address *")
             phone = st.text_input("Phone Number")
+            
 
         with col2:
-            job_title = st.text_input("Job Title *")
+            company = st.selectbox(
+                "Company*",
+                [
+                    "WOOYANG",
+                    "DSC",
+                    "DOOWANG"
+                ],
+            )
             department = st.selectbox(
                 "Department *",
                 [
@@ -520,8 +527,9 @@ elif page == "Add Employee":
 
             if not all([
                 full_name.strip(),
+                employee_code.strip(),
                 email.strip(),
-                job_title.strip(),
+                company.strip(),
                 department,
                 pfnumber.strip(),
                 esi_number.strip(),
@@ -536,10 +544,11 @@ elif page == "Add Employee":
             else:
                 payload = {
                     "full_name": full_name.strip(),
+                    "employee_code": employee_code.strip(),
                     "email": email.strip(),
                     "phone": phone.strip() or None,
-                    "job_title": job_title.strip(),
                     "department": department,
+                    "company": company,
                     "pfnumber": pfnumber.strip(),
                     "ESINumber": esi_number.strip(),
                     "accountnumber": accountnumber.strip(),
@@ -597,6 +606,11 @@ elif page == "Update Employee":
                     "Full Name",
                     value=employee.get("full_name") or "",
                 )
+                employee_code = st.text_input(
+                    "Employee_code",
+                    value = employee.get("employee_code") or "",
+
+                )
 
                 email = st.text_input(
                     "Email",
@@ -608,15 +622,16 @@ elif page == "Update Employee":
                     value=employee.get("phone") or "",
                 )
 
-                job_title = st.text_input(
-                    "Job Title",
-                    value=employee.get("job_title") or "",
-                )
-
-            with col2:
                 department = st.text_input(
                     "Department",
                     value=employee.get("department") or "",
+                )
+
+
+            with col2:
+                company = st.text_input(
+                    "Compnay",
+                    value=employee.get("company") or "",
                 )
 
                 pfnumber = st.text_input(
@@ -658,10 +673,11 @@ elif page == "Update Employee":
 
                 payload = {
                     "full_name": full_name.strip(),
+                    "employee_code": employee_code.strip(),
                     "email": email.strip(),
                     "phone": phone.strip() or None,
-                    "job_title": job_title.strip(),
                     "department": department.strip(),
+                    "company":company.strip(),
                     "pfnumber": pfnumber.strip(),
                     "ESINumber": esi_number.strip(),
                     "accountnumber": accountnumber.strip(),

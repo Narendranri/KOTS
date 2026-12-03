@@ -15,11 +15,14 @@ class Employee(Base):
 
     full_name = Column(String(100), nullable=False)
 
+    employee_code: str= Column(String(15), nullable=False)
+
     email = Column(String(150), unique=True, nullable=False, index=True)
 
     phone = Column(String(20), nullable=True)
 
     department = Column(String(100), nullable=False, index=True)
+    company  = Column(String(30), nullable=False)
 
     pfnumber = Column(String(30), nullable=False)
 
