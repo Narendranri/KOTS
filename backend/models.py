@@ -15,7 +15,7 @@ class Employee(Base):
 
     full_name = Column(String(100), nullable=False)
 
-    employee_code: str= Column(String(15), nullable=False)
+    employee_code = Column(String(15), nullable=False)
 
     email = Column(String(150), unique=True, nullable=False, index=True)
 
