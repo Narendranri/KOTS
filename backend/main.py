@@ -10,9 +10,36 @@ from backend.routers.employees import router as employee_router
 from backend.routers.employees import analytics_router
 
 
+# @asynccontextmanager
+# async def lifespan(app: FastAPI):
+#     # Create database tables when the application starts
+#     Base.metadata.create_all(bind=engine)
+
+#     yield
+
+from sqlalchemy import text
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Create database tables when the application starts
+    with engine.connect() as connection:
+        result = connection.execute(text("""
+            SELECT
+                current_database(),
+                current_schema(),
+                current_setting('search_path'),
+                current_user
+        """))
+
+        print("RENDER DATABASE:", result.fetchone())
+
+        tables = connection.execute(text("""
+            SELECT schemaname, tablename
+            FROM pg_tables
+            WHERE tablename = 'employees'
+        """))
+
+        print("EMPLOYEE TABLES:", tables.fetchall())
+
     Base.metadata.create_all(bind=engine)
 
     yield
